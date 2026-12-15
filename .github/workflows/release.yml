@@ -33,7 +33,8 @@ jobs:
         run: |
           npx --yes web-ext sign --channel=unlisted -s dist/firefox --artifacts-dir dist/signed \
             --api-key="$AMO_JWT_ISSUER" --api-secret="$AMO_JWT_SECRET"
-          for f in dist/signed/*.xpi; do cp "$f" "dist/$(basename "${f%.xpi}")-signed.xpi"; done
+          VER=$(python -c "import json;print(json.load(open('dist/firefox/manifest.json'))['version'])")
+          for f in dist/signed/*.xpi; do cp "$f" "dist/yt-downloader-firefox-$VER-signed.xpi"; done
       - name: Smoke-test ytdlx
         run: |
           pip install .
