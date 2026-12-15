@@ -19,7 +19,7 @@ native-host/      ytdl_host.py (native messaging bridge) + installers
 tools/build.py    builds dist/ (Firefox .xpi + Chromium .zip)
 ```
 
-Prebuilt packages are on the [Releases](../../releases) page.
+Prebuilt packages are on the [Releases](../../releases) page. Publishing a release (or pushing a `v*` tag) runs `.github/workflows/release.yml`, which builds the Firefox `.xpi` and the Chromium `.zip` and attaches them.
 
 ---
 
