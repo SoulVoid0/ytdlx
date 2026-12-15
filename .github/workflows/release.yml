@@ -1,0 +1,44 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Build Firefox + Chromium packages
+        run: python tools/build.py
+      - name: Lint Firefox package
+        run: npx --yes web-ext lint -s dist/firefox
+      - name: Sign Firefox package (unlisted, only if AMO secrets are set)
+        if: ${{ env.AMO_JWT_ISSUER != '' }}
+        run: |
+          npx --yes web-ext sign --channel=unlisted -s dist/firefox --artifacts-dir dist/signed \
+            --api-key="$AMO_JWT_ISSUER" --api-secret="$AMO_JWT_SECRET"
+          for f in dist/signed/*.xpi; do cp "$f" "dist/$(basename "${f%.xpi}")-signed.xpi"; done
+      - name: Smoke-test ytdlx
+        run: |
+          pip install .
+          ytdlx --version
+          ytdlx --list-presets
+      - name: Publish release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" dist/*.xpi dist/*.zip --clobber

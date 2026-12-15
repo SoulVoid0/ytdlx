@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ytdlx"
+version = "1.2.0"
+description = "yt-dlp with presets, header-aware HLS/.ts/.mp4 grabbing and .ts joining; engine of the YT Downloader browser extension"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["yt-dlp[default]>=2025.10.22"]
+
+[project.scripts]
+ytdlx = "ytdlx.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

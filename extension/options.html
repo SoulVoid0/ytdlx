@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>YT Downloader settings</title>
+<style>
+  :root { --bg:#f9f9f9; --card:#fff; --fg:#0f0f0f; --mut:#606060; --line:#e0e0e0; --acc:#e62117; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#181818; --card:#212121; --fg:#f1f1f1; --mut:#aaa; --line:#3d3d3d; --acc:#ff4e45; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  .ck { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  input[type=text], select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+  .hint { color: var(--mut); font-size: 12.5px; margin-top: 4px; line-height: 1.45; }
+  code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+  button { background: var(--acc); color: #fff; border: 0; border-radius: 999px; padding: 9px 20px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  #saved { margin-left: 10px; color: var(--mut); }
+</style>
+</head>
+<body>
+<main>
+  <h1>YT Downloader settings</h1>
+
+  <div class="card">
+    <label for="downloadDir">Save folder</label>
+    <input type="text" id="downloadDir" placeholder="(empty = your Downloads folder)">
+    <div class="hint">Full path, e.g. <code>C:\Users\me\Videos\YouTube</code> or <code>~/Music/YouTube</code>. Created if missing.</div>
+
+    <label for="filenameTemplate">File name pattern</label>
+    <input type="text" id="filenameTemplate">
+    <div class="hint">yt-dlp template. Examples: <code>%(title)s.%(ext)s</code>, <code>%(uploader)s/%(title)s [%(id)s].%(ext)s</code>, <code>%(upload_date>%Y-%m-%d)s - %(title)s.%(ext)s</code></div>
+  </div>
+
+  <div class="card">
+    <label class="ck"><input type="checkbox" id="embedThumbnail"> Embed thumbnail as cover art (MP3, M4A, MP4, MKV, FLAC)</label>
+    <label class="ck"><input type="checkbox" id="embedMetadata"> Embed title / artist / chapters metadata</label>
+    <label class="ck"><input type="checkbox" id="showFloatingButton"> Show round floating button when the in-page button can't be placed (Shorts, layout changes)</label>
+
+    <label for="defaultTab">Panel opens on</label>
+    <select id="defaultTab"><option value="video">Video</option><option value="audio">Audio</option><option value="all">All formats</option><option value="extras">Subs &amp; more</option></select>
+
+    <label for="preferContainer">Default video filter</label>
+    <select id="preferContainer"><option value="all">All</option><option value="mp4">MP4 only</option><option value="webm">WebM only</option></select>
+  </div>
+
+  <div class="card">
+    <label class="ck"><input type="checkbox" id="useCookies"> Use browser cookies (needed for age-restricted, members-only, or "Sign in to confirm you're not a bot" errors)</label>
+    <div class="hint">yt-dlp reads your YouTube login cookies directly from the browser profile on your computer. Nothing leaves your machine.</div>
+    <label for="cookieBrowser">Browser to read cookies from</label>
+    <select id="cookieBrowser"><option>firefox</option><option>librewolf</option><option>chrome</option><option>edge</option><option>brave</option><option>chromium</option><option>opera</option><option>vivaldi</option><option>safari</option></select>
+
+    <label for="ffmpegPath">ffmpeg path (optional)</label>
+    <input type="text" id="ffmpegPath" placeholder="auto-detect">
+    <div class="hint">Only if ffmpeg isn't detected, e.g. <code>C:\ffmpeg\bin\ffmpeg.exe</code> or <code>/opt/homebrew/bin/ffmpeg</code>.</div>
+
+    <label for="proxy">Proxy (optional)</label>
+    <input type="text" id="proxy" placeholder="e.g. socks5://127.0.0.1:1080">
+  </div>
+
+  <button id="save">Save</button><span id="saved"></span>
+</main>
+<script src="shared.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

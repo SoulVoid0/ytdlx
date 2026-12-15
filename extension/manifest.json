@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "name": "YT Downloader (yt-dlp) + HLS/MP4 grabber",
+  "version": "1.2.0",
+  "description": "YouTube download button (MP4/WebM/MP3/...), plus detects and downloads .m3u8 (HLS), .ts and .mp4 media on any site. Uses a local yt-dlp + ffmpeg helper.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "yt-dlp-panel-7f3a9c@local",
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "tabs",
+    "webRequest",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "shared.js",
+      "sniffer.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://music.youtube.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_title": "Video Downloader",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  }
+}
