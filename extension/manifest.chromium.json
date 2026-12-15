@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YT Downloader (yt-dlp) + HLS/MP4 grabber",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "YouTube download button (MP4/WebM/MP3/...), plus detects and downloads .m3u8 (HLS), .ts and .mp4 media on any site. Uses a local yt-dlp + ffmpeg helper.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwn2b0e/j4Hf2ETuggG4cUF7AcAd2w8crxexs3KCeCOrwOv+nl3wvSkUVwXWGbgKpX97/uwehiCcuDt7IaV/dyCo/uLHUL3ROA7neDFSXAGh/a8KpfwbzFw+vJLMBG0jxtMf2kUNrEE44VBTrvJL2bNiQNAJEHaCPo+3jpT3vKkV8j3YZPI4L9DcNvhwtnJhmRR4cMbMGNaC5xulN7E97RNIBTc6eb8vTZNQQEpe3tazWKGo7r+PVDE+zrCDJ+Sfy1gWhZcmx5MM5skMfhKgQ1IYeIkl7JghJD9fN+6hkqTDSOimNbvct31CaBPZF7/rOMA7odsreVx4AspNcz7DvGQIDAQAB",
   "minimum_chrome_version": "116",

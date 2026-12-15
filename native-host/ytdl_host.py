@@ -14,6 +14,7 @@ Commands (field "cmd"):
                      hls    .m3u8 playlist -> MP4 (yt-dlp + ffmpeg)
                      file   one .mp4 / .ts URL (.ts optionally remuxed to MP4)
                      tsjoin many .ts segment URLs joined -> .ts / MP4
+  pickFolder -> native "choose folder" dialog -> {"path"} or {"cancelled": true}
   update    -> pip install -U yt-dlp[default] (inside this host's venv)
   reveal    -> open the folder containing a downloaded file
 """
@@ -33,7 +34,7 @@ _OUT = sys.stdout.buffer
 sys.stdout = sys.stderr
 _LOCK = threading.Lock()
 
-HOST_VERSION = "1.2.0"
+HOST_VERSION = "1.3.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -144,6 +145,17 @@ def cmd_download(msg):
 
 
 
+def cmd_pick_folder(msg):
+    from ytdlx.picker import choose_folder
+
+    s = msg.get("settings") or {}
+    path = choose_folder(msg.get("initial") or s.get("downloadDir") or default_download_dir())
+    if not path:
+        return {"ok": True, "cancelled": True}
+    os.makedirs(path, exist_ok=True)
+    return {"ok": True, "path": path}
+
+
 def cmd_update(msg):
     cmd = [sys.executable, "-m", "pip", "install", "-U", "--disable-pip-version-check", "yt-dlp[default]"]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
@@ -202,7 +214,8 @@ def main():
             threading.Thread(target=watchdog, daemon=True).start()
             cmd_download(msg)
         else:
-            fn = {"ping": cmd_ping, "formats": cmd_formats, "update": cmd_update, "reveal": cmd_reveal}.get(cmd)
+            fn = {"ping": cmd_ping, "formats": cmd_formats, "update": cmd_update, "reveal": cmd_reveal,
+                  "pickFolder": cmd_pick_folder}.get(cmd)
             if not fn:
                 send({"ok": False, "error": f"unknown command {cmd!r}"})
                 return

@@ -341,6 +341,12 @@
         el("h4", null, "Options"),
         el("label", null, el("input", { type: "checkbox", checked: settings.embedThumbnail, onchange: e => saveSettings({ embedThumbnail: e.target.checked }).then(s => settings = s) }), "Embed thumbnail as cover art"),
         el("label", null, el("input", { type: "checkbox", checked: settings.embedMetadata, onchange: e => saveSettings({ embedMetadata: e.target.checked }).then(s => settings = s) }), "Embed title/artist/chapters metadata"),
+        el("div", { style: "margin:6px 0" }, "Save to: ", el("b", { title: settings.downloadDir || "" }, settings.downloadDir || "Downloads folder"), " ",
+          el("button", { class: "btn", onclick: async () => {
+            const r = await browser.runtime.sendMessage({ type: "pickFolder", save: true });
+            if (r && r.path) { settings.downloadDir = r.path; render(); } else if (r && r.error) alert(r.error);
+          } }, "Change…")),
+        el("label", null, el("input", { type: "checkbox", checked: settings.askWhere, onchange: e => saveSettings({ askWhere: e.target.checked }).then(s => settings = s) }), "Ask where to save every time"),
         el("div", { class: "hint" }, "Save folder, filename pattern, cookies and more are in ",
           el("a", { onclick: () => browser.runtime.sendMessage({ type: "openOptions" }) }, "Settings"), ".")));
   }
@@ -377,7 +383,8 @@
       subtitles: req.kind === "video" ? state.subs : undefined
     }, req.kind === "video" || req.kind === "audio" || req.kind === "raw" ? clipFields() : {}, req);
     const job = await browser.runtime.sendMessage(payload);
-    if (job) { state.jobs.set(job.id, job); render(); }
+    if (job && job.id != null) { state.jobs.set(job.id, job); render(); }
+    else if (job && job.error) alert(job.error);
   }
 
   async function updateYtdlp(e) {

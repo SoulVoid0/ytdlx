@@ -67,6 +67,8 @@ def build_parser():
     p.add_argument("-p", "--preset", help="download preset (default: mp4, or 'preset' in the config). See --list-presets")
     p.add_argument("-f", "--format", help="raw yt-dlp format selector (overrides the preset's)")
     p.add_argument("-o", "--output-dir", help="save folder (default: your Downloads folder)")
+    p.add_argument("--choose-dir", action="store_true", help="pick the save folder in a dialog (add --save-dir to remember it)")
+    p.add_argument("--save-dir", action="store_true", help="store the chosen/-o folder as the default in the config file")
     p.add_argument("-t", "--template", help="file name template, e.g. '%%(uploader)s/%%(title)s.%%(ext)s'")
     p.add_argument("--clip", metavar="START-END", help="download only a section, e.g. 1:30-2:45, 90-, -0:30")
     p.add_argument("--subs", metavar="LANGS", help="subtitle languages, comma separated (embedded in video; files with -p subs)")
@@ -274,8 +276,25 @@ def main(argv=None):
 
     cfg = load_config()
     settings = {k: cfg[k] for k in ("downloadDir", "filenameTemplate", "useCookies", "cookieBrowser", "proxy", "ffmpegPath") if cfg.get(k)}
+    if a.choose_dir:
+        from .picker import choose_folder
+
+        picked = choose_folder(a.output_dir or settings.get("downloadDir") or default_download_dir())
+        if not picked:
+            print("ytdlx: no folder chosen", file=sys.stderr)
+            return 1
+        a.output_dir = picked
+        print(f"saving to {picked}", file=sys.stderr)
     if a.output_dir:
-        settings["downloadDir"] = a.output_dir
+        settings["downloadDir"] = os.path.abspath(os.path.expanduser(a.output_dir))
+        if a.save_dir:
+            cfg["downloadDir"] = settings["downloadDir"]
+            os.makedirs(os.path.dirname(config_path()), exist_ok=True)
+            with open(config_path(), "w", encoding="utf-8") as f:
+                json.dump(cfg, f, indent=2)
+            print(f"default save folder: {settings['downloadDir']} ({config_path()})", file=sys.stderr)
+            if not a.urls:
+                return 0
     if a.template:
         settings["filenameTemplate"] = a.template
     if a.cookies:

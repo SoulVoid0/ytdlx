@@ -134,14 +134,32 @@ async function init() {
       h("div", { textContent: "yt-dlp: " + r.ytdlp }),
       h("div", { className: r.ffmpeg ? "" : "bad", textContent: "ffmpeg: " + (r.ffmpeg ? r.ffmpeg.replace(/ Copyright.*/, "") : "NOT FOUND (needed for >360p and MP3)") }),
       h("div", { className: r.jsRuntimes.length ? "" : "bad", textContent: "JS runtime: " + (r.jsRuntimes.join(", ") || "NOT FOUND (install Deno)") }),
-      h("div", { textContent: "Saving to: " + r.downloadDir }));
-    if (verLess(r.host, "1.1.0"))
-      st.append(h("div", { className: "warn", textContent: "⚠ Helper " + r.host + " is outdated: HLS/TS/MP4 downloads need 1.1.0. Run install.bat (or install.sh) from the new native-host folder again, then restart Firefox." }));
+      await saveRow(r.downloadDir));
+    if (verLess(r.host, MIN_HELPER))
+      st.append(h("div", { className: "warn", textContent: "⚠ Helper " + r.host + " is older than this add-on (" + browser.runtime.getManifest().version + "). Run install.bat (or install.sh) from the latest release again, then restart the browser." }));
   } else {
     st.append(h("div", { className: "bad", textContent: "✖ " + ((r && r.error) || "Helper not reachable") }));
     for (const x of (r && r.hints) || []) st.append(h("div", { textContent: "• " + x }));
   }
   renderJobs(await browser.runtime.sendMessage({ type: "jobs" }));
+}
+
+const MIN_HELPER = "1.3.0";
+
+async function saveRow(dir) {
+  const s = await YTDL.getSettings();
+  const ask = h("input", { type: "checkbox", checked: !!s.askWhere });
+  ask.onchange = () => YTDL.saveSettings({ askWhere: ask.checked });
+  const label = h("span", { textContent: "Saving to: " + dir });
+  const btn = h("button", { className: "s", textContent: "Change…" });
+  // The popup may close when the dialog opens; the background stores the choice either way.
+  btn.onclick = () => browser.runtime.sendMessage({ type: "pickFolder", save: true }).then(x => {
+    if (x && x.path) label.textContent = "Saving to: " + x.path;
+    else if (x && x.error) label.textContent = "⚠ " + x.error;
+  });
+  return h("div", {},
+    h("div", { className: "row" }, label, btn),
+    h("label", {}, ask, " Ask where to save every time"));
 }
 
 function verLess(a, b) {

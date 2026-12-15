@@ -18,6 +18,7 @@ var YTDL = (function () {
 
   const DEFAULTS = {
     downloadDir: "",            // empty = your Downloads folder
+    askWhere: false,            // pick a folder for every download
     filenameTemplate: "%(title)s [%(id)s].%(ext)s",
     useCookies: false,          // pass this browser's cookies to yt-dlp (age-restricted / members-only)
     cookieBrowser: detectBrowser(),

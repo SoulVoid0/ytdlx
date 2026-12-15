@@ -17,6 +17,7 @@
   code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
   button { background: var(--acc); color: #fff; border: 0; border-radius: 999px; padding: 9px 20px; font-weight: 600; cursor: pointer; font-size: 14px; }
   #saved { margin-left: 10px; color: var(--mut); }
+  button.sec { background: var(--bg); color: var(--fg); border: 1px solid var(--line); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -25,8 +26,9 @@
 
   <div class="card">
     <label for="downloadDir">Save folder</label>
-    <input type="text" id="downloadDir" placeholder="(empty = your Downloads folder)">
-    <div class="hint">Full path, e.g. <code>C:\Users\me\Videos\YouTube</code> or <code>~/Music/YouTube</code>. Created if missing.</div>
+    <div style="display:flex;gap:8px"><input type="text" id="downloadDir" placeholder="(empty = your Downloads folder)"><button type="button" id="browse" class="sec">Browse…</button></div>
+    <div class="hint">Click <b>Browse…</b> to pick a folder, or type a full path, e.g. <code>C:\Users\me\Videos\YouTube</code> or <code>~/Music/YouTube</code>. Created if missing. <span id="browseMsg"></span></div>
+    <label class="ck"><input type="checkbox" id="askWhere"> Ask where to save every time (a folder dialog opens for each download)</label>
 
     <label for="filenameTemplate">File name pattern</label>
     <input type="text" id="filenameTemplate">

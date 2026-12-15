@@ -65,8 +65,24 @@ function updateBadge() {
   YTDL.action().setBadgeBackgroundColor({ color: "#e62117" });
 }
 
+/** Native "choose folder" dialog in the helper. save=true stores it as the default save folder. */
+async function pickFolder(initial, save) {
+  const r = await callHost({ cmd: "pickFolder", initial: initial || undefined });
+  if (r && !r.ok && /unknown command/i.test(r.error || ""))
+    return { ok: false, error: "Your helper is too old for the folder picker. Re-run install.bat / install.sh from version 1.3.0 or newer, then restart the browser." };
+  if (r && r.ok && r.path && save) await YTDL.saveSettings({ downloadDir: r.path });
+  return r;
+}
+
 async function startDownload(req, tabId) {
   const settings = await YTDL.getSettings();
+  if (req.downloadDir) settings.downloadDir = req.downloadDir;
+  else if (settings.askWhere) {
+    const r = await pickFolder(settings.downloadDir, false);
+    if (!r || !r.ok) return { ok: false, error: (r && r.error) || "Folder picker failed" };
+    if (r.cancelled) return { ok: false, cancelled: true };
+    settings.downloadDir = r.path;
+  }
   const id = nextId++;
   const job = {
     id, tabId, url: req.url, title: req.title || req.url, label: req.label || req.kind,
@@ -169,6 +185,8 @@ function handle(msg, sender) {
       return Sniffer.ready.then(() => Sniffer.list(msg.tabId));
     case "mediaClear":
       return Sniffer.ready.then(() => { Sniffer.clear(msg.tabId); return true; });
+    case "pickFolder":
+      return pickFolder(msg.initial, !!msg.save);
     case "openOptions":
       return browser.runtime.openOptionsPage().then(() => true);
   }

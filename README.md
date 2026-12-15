@@ -67,6 +67,7 @@ Safari isn't supported (it needs an Xcode-built app wrapper).
 ## 3. Use the extension
 - **YouTube:** a red **Download** button next to Like/Share (round button on Shorts). Tabs: **Video** (every resolution, MP4 or WebM, HDR/60 fps), **Audio** (MP3 320/192/128, M4A, Opus, AAC, OGG, FLAC, WAV), **All formats**, **Subs & more** (subtitles, thumbnail, clip a section).
 - **Any site:** the toolbar icon shows a blue count when a page loads `.m3u8`, `.ts` or `.mp4` media. Click it to pick a quality and download as MP4, convert or join `.ts`, or paste any link (including pages yt-dlp supports). The page's Referer, Origin, Cookie, User-Agent and Authorization headers are passed to the helper, so session-protected links still work. DRM streams (Widevine / SAMPLE-AES) can't be downloaded.
+- **Where files go:** click **Change…** (toolbar popup, the YouTube panel's *Subs & more* tab, or **Browse…** in Settings) to pick the save folder in your system's folder dialog. Tick **Ask where to save every time** to get the dialog for each download.
 - **Settings:** save folder, file name template, cover art and metadata, browser cookies, ffmpeg path, proxy.
 
 ---
@@ -97,6 +98,7 @@ ytdlx -p mp4-720 URL -- --write-description --sponsorblock-remove sponsor
 | `-p, --preset` | `mp4` (default), `mp4-2160/1440/1080/720/480/360`, `webm`, `webm-2160/1440/1080/720`, `best`, `mp3`, `mp3-192`, `mp3-128`, `m4a`, `opus`, `aac`, `ogg`, `flac`, `wav`, `audio`, `thumb`, `subs` (`--list-presets`) |
 | `-f, --format` | raw yt-dlp format selector |
 | `-o, --output-dir` / `-t, --template` | save folder / yt-dlp file name template |
+| `--choose-dir`, `--save-dir` | pick the save folder in a dialog; `--save-dir` remembers it (or `-o`) as the default |
 | `--clip START-END` | `1:30-2:45`, `90-`, `-0:30` |
 | `--subs LANGS`, `--sub-format` | subtitles (embedded in video; files with `-p subs`) |
 | `--thumb / --no-thumb`, `--no-meta` | cover art, metadata/chapters |
